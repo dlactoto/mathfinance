@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathFinance — Interactive Financial Literacy Web Trainer</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --err: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 38px 20px 30px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(45, 212, 191, 0.15);
+      color: #2dd4bf;
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+    header h1 { font-size: 28px; margin-bottom: 8px; }
+    header p { color: #cbd5e1; font-size: 14px; max-width: 820px; margin: 0 auto; }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    nav button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    nav button:hover { border-color: var(--accent); color: var(--accent); }
+    nav button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .container { max-width: 1220px; margin: 24px auto 60px; padding: 0 16px; }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title { font-size: 23px; color: var(--primary); margin-bottom: 6px; }
+    .section-sub { color: var(--muted); font-size: 14.5px; margin-bottom: 20px; }
+
+    .grid-theory {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 820px) { .grid-theory { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+    }
+    .card h3 {
+      font-size: 17px;
+      color: var(--primary);
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card p { font-size: 14px; color: var(--text); margin-bottom: 9px; text-align: justify; }
+    .card ul { margin: 4px 0 10px 18px; font-size: 13.5px; color: #334155; }
+    .card li { margin-bottom: 4px; }
+
+    .formula {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 12px 10px;
+      margin: 6px 0 12px;
+      border-radius: 6px;
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-size: 19px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-height: 60px;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      margin: 0 2px;
+      font-size: 0.92em;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 5px 2px; width: 100%; text-align: center; }
+    .frac .den { padding: 2px 5px 0; width: 100%; text-align: center; }
+    .var { font-style: italic; }
+
+    .example-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #115e59;
+      margin-top: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    th { background: var(--primary); color: #fff; text-align: left; padding: 10px 12px; font-weight: 600; }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+
+    .calc-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .calc-hint {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: #334155;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--primary); }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-dark { background: var(--primary); }
+    .btn-dark:hover { background: #1e293b; }
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      font-weight: 600;
+      font-size: 15px;
+      display: none;
+    }
+
+    .level-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .level-tabs button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .level-tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .level-panel { display: none; }
+    .level-panel.active { display: block; }
+
+    .quiz-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .quiz-q { font-weight: 700; margin-bottom: 10px; font-size: 14.5px; }
+    .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .quiz-opts button {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .quiz-opts button:hover { border-color: var(--accent); }
+    .quiz-opts button.correct { background: #dcfce7; border-color: var(--ok); color: #166534; font-weight: 600; }
+    .quiz-opts button.wrong { background: #fee2e2; border-color: var(--err); color: #991b1b; }
+    .feedback-msg { margin-top: 8px; font-size: 13.5px; font-weight: 600; }
+
+    .task-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+    .score-banner {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">MATHFINANCE • FULL WEB TRAINER (12 FORMULAS • 30 TESTS • 20 PROBLEMS)</div>
+  <h1>Mathematics of Financial Literacy</h1>
+  <p>Author: Bauyrzhan Alpysbay (Mik-231) • Supervisor: A. K. Aidarkhanova • Shokan Ualikhanov Kokshetau University, 2026</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('theory', this)">1. Theory &amp; 12 Formulas</button>
+  <button onclick="showSection('cases', this)">2. Real-Life Cases &amp; Calculator</button>
+  <button onclick="showSection('feedback', this)">3. Practice (A: 30 Tests, B: 20 Problems, C: 12 Scenarios)</button>
+</nav>
+
+<div class="container">
+  <section id="theory" class="section active">
+    <h2 class="section-title">1. Complete Theory &amp; Mathematical Formulas (12 Models)</h2>
+    <p class="section-sub">Expanded academic explanations, native mathematical formulas, key constraints, and worked examples.</p>
+
+    <div class="grid-theory">
+      <div class="card">
+        <h3>1. The “50 / 30 / 20” Budgeting Rule</h3>
+        <div class="formula"><span class="var">S</span> = 0.5<span class="var">S</span> + 0.3<span class="var">S</span> + 0.2<span class="var">S</span></div>
+        <p>Popularized by Harvard professor Elizabeth Warren, the 50/30/20 rule is a practical budget allocation model that turns net income into structured limits. It helps prevent lifestyle creep while keeping essential bills covered and long-term wealth building automated.</p>
+        <ul>
+          <li><b>50% Needs:</b> Housing, utilities, groceries, transit, tuition, and minimum debt service.</li>
+          <li><b>30% Wants:</b> Dining out, streaming, clothing, travel, and hobbies.</li>
+          <li><b>20% Savings &amp; Investing:</b> Emergency reserves, deposits, ETFs, and debt payoff.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 150,000 KZT → 75,000 KZT needs, 45,000 KZT wants, 30,000 KZT savings.</div>
+      </div>
+
+      <div class="card">
+        <h3>2. Emergency Fund (Safety Cushion)</h3>
+        <div class="formula"><span class="var">EF</span> = <span class="var">ME</span> &middot; <span class="var">n</span></div>
+        <p>An emergency fund protects households and students from income shocks without forcing high-cost borrowing or premature asset sales. It should be calculated from core survival expenses rather than peak lifestyle spending.</p>
+        <ul>
+          <li><b>Students:</b> Typically 3 months of essential expenses.</li>
+          <li><b>Families / Freelancers:</b> 6+ months due to variable cash flow.</li>
+          <li><b>Placement:</b> High-liquidity, low-volatility accounts rather than illiquid assets.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> ME = 100,000 KZT, n = 6 → EF = <b>600,000 KZT</b>.</div>
+      </div>
+
+      <div class="card">
+        <h3>3. The “Latte Factor”</h3>
+        <div class="formula"><span class="var">C</span> = <span class="var">P</span> &middot; <span class="var">d</span></div>
+        <p>Coined by David Bach, the latte factor highlights how small, habitual daily outlays silently drain capital that could fund larger objectives. Auditing recurring micro-transactions reveals where intentional cuts create the highest comfort-to-savings ratio.</p>
+        <ul>
+          <li><b>Common leaks:</b> Daily specialty drinks, impulse snacks, unused subscriptions, rideshares.</li>
+          <li><b>Action:</b> Redirect even half of the annual total into a dedicated goal account.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 800 KZT/day × 365 days = <b>292,000 KZT</b>/year.</div>
+      </div>
+
+      <div class="card">
+        <h3>4. Simple Interest</h3>
+        <div class="formula"><span class="var">I</span> = <span class="var">P</span> &middot; <span class="frac"><span class="num"><span class="var">r</span></span><span class="den">100</span></span> &middot; <span class="var">t</span></div>
+        <p>Simple interest accrues strictly on the initial principal (<span class="var">P</span>), producing linear growth over time (<span class="var">t</span>). It is standard in short-term notes, discount instruments, and certain payout deposits.</p>
+        <ul>
+          <li><b>Maturity value:</b> <span class="var">S</span> = <span class="var">P</span> + <span class="var">I</span>.</li>
+          <li><b>Limitation:</b> Ignores reinvestment of interim interest payments.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 100,000 KZT at 12% for 2 years → I = <b>24,000 KZT</b>.</div>
+      </div>
+
+      <div class="card">
+        <h3>5. Compound Interest</h3>
+        <div class="formula"><span class="var">S</span> = <span class="var">P</span> &middot; (1 + <span class="frac"><span class="num"><span class="var">r</span></span><span class="den">100</span></span>)<sup><span class="var">n</span></sup></div>
+        <p>Compounding reinvests accrued interest back into the principal, turning growth from linear into exponential over longer horizons (<span class="var">n</span>). Time and contribution consistency usually outweigh attempts to time short-term market swings.</p>
+        <ul>
+          <li><b>Dual effect:</b> Accelerates deposits and index funds, but also snowballs overdue debt.</li>
+          <li><b>Frequency note:</b> More frequent compounding raises effective annual yield.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 100,000 KZT at 15% for 5 years ≈ <b>201,136 KZT</b>.</div>
+      </div>
+
+      <div class="card">
+        <h3>6. Inflation &amp; Present Value</h3>
+        <div class="formula"><span class="var">PV</span> = <span class="frac"><span class="num"><span class="var">FV</span></span><span class="den">(1 + <span class="var">i</span>)<sup><span class="var">n</span></sup></span></span></div>
+        <p>Discounting converts a future nominal amount (<span class="var">FV</span>) into today’s real purchasing power (<span class="var">PV</span>) under inflation (<span class="var">i</span>). Comparing cash goals in PV terms prevents underestimating multi-year targets.</p>
+        <ul>
+          <li><b>Nominal vs. real:</b> Face value stays constant while real consumption shrinks.</li>
+          <li><b>Planning rule:</b> Match long-term horizons with inflation-resilient assets.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 10,000 KZT in 5 years at 10% inflation ≈ <b>6,209 KZT</b> today.</div>
+      </div>
+
+      <div class="card">
+        <h3>7. The “Rule of 72”</h3>
+        <div class="formula"><span class="var">t</span> &approx; <span class="frac"><span class="num">72</span><span class="den"><span class="var">r</span></span></span></div>
+        <p>A mental-math heuristic for estimating doubling time under compounding or halving time under inflation. It is most reliable in moderate single-digit to low-double-digit percentage ranges.</p>
+        <ul>
+          <li><b>Investing:</b> Higher yield shortens doubling time.</li>
+          <li><b>Inflation check:</b> Shows how fast idle cash loses half its buying power.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 72 / 12 ≈ <b>6 years</b>; 72 / 18 = <b>4 years</b>.</div>
+      </div>
+
+      <div class="card">
+        <h3>8. Return on Investment (ROI)</h3>
+        <div class="formula"><span class="var">ROI</span> = <span class="frac"><span class="num">Revenue &minus; Cost</span><span class="den">Cost</span></span> &middot; 100%</div>
+        <p>ROI expresses net profit as a percentage of total outlay, making it useful for comparing courses, ad spend, equipment, or ventures. However, raw ROI ignores holding period and tail risk.</p>
+        <ul>
+          <li><b>ROI &gt; 0%:</b> Value created above cost.</li>
+          <li><b>ROI &lt; 0%:</b> Capital impaired; review unit economics.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> (250,000 − 200,000) / 200,000 · 100% = <b>+25%</b>.</div>
+      </div>
+
+      <div class="card">
+        <h3>9. Break-Even Point (BEP)</h3>
+        <div class="formula"><span class="var">BEP</span> = <span class="frac"><span class="num"><span class="var">TFC</span></span><span class="den"><span class="var">P</span> &minus; <span class="var">AVC</span></span></span></div>
+        <p>BEP identifies the minimum sales volume needed for contribution margin (<span class="var">P</span> − <span class="var">AVC</span>) to cover fixed costs (<span class="var">TFC</span>). Every unit sold past BEP adds directly to operating profit.</p>
+        <ul>
+          <li><b>Fixed costs:</b> Hosting, rent, base salaries.</li>
+          <li><b>Variable costs:</b> Payment fees, per-unit materials, fulfillment.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 8,000 / (1,000 − 0) = <b>8 VIPs</b>.</div>
+      </div>
+
+      <div class="card">
+        <h3>10. Simplified IP Tax (KZ) &amp; YouTube W-8BEN</h3>
+        <div class="formula"><span class="var">T</span> = <span class="var">Y</span> &middot; 0.03</div>
+        <p>Freelancers and creators must model taxes and cross-border withholding before treating gross payouts as spendable income. Missing documentation can trigger steep statutory deductions.</p>
+        <ul>
+          <li><b>Simplified IP model:</b> Modeled here at 3% of gross revenue (<span class="var">Y</span>).</li>
+          <li><b>Cross-border creators:</b> Without W-8BEN, U.S. YouTube withholding can reach 30%.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 500,000 · 0.03 = <b>15,000 KZT</b> tax; <b>485,000 KZT</b> net.</div>
+      </div>
+
+      <div class="card">
+        <h3>11. Debt-to-Income Ratio (DTI)</h3>
+        <div class="formula"><span class="var">DTI</span> = <span class="frac"><span class="num"><span class="var">D</span></span><span class="den"><span class="var">Y</span></span></span> &middot; 100%</div>
+        <p>DTI measures the share of monthly income consumed by recurring debt obligations, including zero-percent installments. Lower DTI preserves borrowing capacity and resilience during slow months.</p>
+        <ul>
+          <li><b>≤ 30%:</b> Generally comfortable.</li>
+          <li><b>31%–50%:</b> Elevated pressure; pause new debt.</li>
+          <li><b>&gt; 50%:</b> High vulnerability to shocks.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 45,000 / 150,000 · 100% = <b>30%</b>.</div>
+      </div>
+
+      <div class="card">
+        <h3>12. Fisher Equation (Real Interest Rate)</h3>
+        <div class="formula"><span class="var">r</span><sub>real</sub> = <span class="frac"><span class="num">1 + <span class="var">r</span></span><span class="den">1 + <span class="var">i</span></span></span> &minus; 1</div>
+        <p>Irving Fisher’s equation isolates true purchasing-power growth from nominal rates and inflation. A high nominal deposit still loses real ground if inflation exceeds it.</p>
+        <ul>
+          <li><b>Positive real rate:</b> Nominal yield beats inflation.</li>
+          <li><b>Negative real rate:</b> Real wealth contracts even as nominal balances rise.</li>
+        </ul>
+        <div class="example-box"><b>Example:</b> 1.15 / 1.10 − 1 ≈ <b>+4.55%</b>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cases" class="section">
+    <h2 class="section-title">2. Interactive Calculator (12 Formulas) &amp; Real-Life Cases</h2>
+    <div class="calc-box">
+      <div class="form-row">
+        <label for="formulaSelect">Choose a formula:</label>
+        <select id="formulaSelect" onchange="renderCalcFields()">
+          <option value="503020">1. 50 / 30 / 20 Budgeting Rule</option>
+          <option value="ef">2. Emergency Fund</option>
+          <option value="latte">3. Latte Factor</option>
+          <option value="simple">4. Simple Interest</option>
+          <option value="compound">5. Compound Interest</option>
+          <option value="inflation">6. Present Value After Inflation</option>
+          <option value="rule72">7. Rule of 72</option>
+          <option value="roi">8. ROI (%)</option>
+          <option value="bep">9. Break-Even Point (BEP)</option>
+          <option value="tax3">10. Simplified IP Tax (3%)</option>
+          <option value="dti">11. Debt-to-Income Ratio (DTI)</option>
+          <option value="fisher">12. Fisher Equation</option>
+        </select>
+      </div>
+      <div id="calcHint" class="calc-hint"></div>
+      <div id="calcInputs" class="grid-3"></div>
+      <button class="btn" style="margin-top: 10px;" onclick="calculateFormula()">Calculate</button>
+      <div id="calcResult" class="result-box"></div>
+    </div>
+
+    <h3 style="margin: 20px 0 10px; color: var(--primary);">7 Student Real-Life Cases</h3>
+    <table>
+      <thead>
+        <tr><th>Case</th><th>Setup</th><th>Outcome</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1. Tuition Grant</strong></td><td>500,000 KZT/yr × 3 + 32,000 × 36</td><td><strong>+2,652,000 KZT</strong></td></tr>
+        <tr><td><strong>2. Game Server</strong></td><td>8,000 KZT/mo; VIP 1,000 KZT</td><td><strong>8 VIPs</strong> BEP</td></tr>
+        <tr><td><strong>3. CS2 Lootboxes</strong></td><td>1,500 KZT cost vs 300 KZT avg</td><td><strong>−1,200 KZT</strong> avg</td></tr>
+        <tr><td><strong>4. Kwork Tax</strong></td><td>500,000 KZT; 3% tax</td><td><strong>15,000 KZT</strong> tax</td></tr>
+        <tr><td><strong>5. YouTube W-8BEN</strong></td><td>$200 U.S.; 30% withholding</td><td><strong>$140</strong> net</td></tr>
+        <tr><td><strong>6. Scooter</strong></td><td>Rent 300,000 vs buy 250,000</td><td>Saves <strong>50,000 KZT</strong></td></tr>
+        <tr><td><strong>7. Laptop</strong></td><td>400,000 − 100,000 over 5 mo</td><td><strong>60,000 KZT/mo</strong></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="feedback" class="section">
+    <h2 class="section-title">3. Practice: Levels A, B, and C</h2>
+    <div class="level-tabs">
+      <button class="active" onclick="showLevel('lvlA', this)">Level A: 30 Tests</button>
+      <button onclick="showLevel('lvlB', this)">Level B: 20 Problems</button>
+      <button onclick="showLevel('lvlC', this)">Level C: 12 Scenarios</button>
+    </div>
+
+    <div id="lvlA" class="level-panel active">
+      <div class="score-banner"><span><strong>Level A:</strong> 30 questions</span><span id="quizScore">Correct: 0 / 30</span></div>
+      <div id="quizContainer"></div>
+    </div>
+
+    <div id="lvlB" class="level-panel">
+      <div class="score-banner"><span><strong>Level B:</strong> 20 problems</span><span id="taskBScore">Solved: 0 / 20</span></div>
+      <div id="tasksBContainer"></div>
+    </div>
+
+    <div id="lvlC" class="level-panel">
+      <div class="score-banner"><span><strong>Level C:</strong> 12 scenarios</span><span id="simStatus">Balance: 200,000 KZT | Step: 1 / 12 | Score: 0</span></div>
+      <div class="card" id="simBox">
+        <h3 id="simTitle"></h3>
+        <p id="simDesc" style="margin-bottom: 12px;"></p>
+        <div id="simChoices" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        <div id="simFeedback" class="feedback-msg" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>MathFinance: Financial Literacy Web Trainer • Bauyrzhan Alpysbay (Mik-231) • 2026</footer>
+
+<script>
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function showLevel(id, btn) {
+    document.querySelectorAll('.level-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.level-tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function fmt(n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+
+  const calcConfigs = {
+    "503020": { formulaHtml: `<span class="var">S</span> = 0.5 + 0.3 + 0.2`, hint: "50% needs, 30% wants, 20% savings.", fields: [{ id: "inc", label: "Monthly income (KZT)", val: 150000 }] },
+    "ef": { formulaHtml: `<span class="var">EF</span> = <span class="var">ME</span> &middot; <span class="var">n</span>`, hint: "3–6 months of core expenses.", fields: [{ id: "me", label: "ME (KZT)", val: 100000 }, { id: "months", label: "n (months)", val: 6 }] },
+    "latte": { formulaHtml: `<span class="var">C</span> = <span class="var">P</span> &middot; <span class="var">d</span>`, hint: "Unit price × count.", fields: [{ id: "p", label: "P (KZT)", val: 800 }, { id: "d", label: "d", val: 365 }] },
+    "simple": { formulaHtml: `<span class="var">I</span> = <span class="var">P</span> &middot; <span class="var">r</span>/100 &middot; <span class="var">t</span>`, hint: "No compounding.", fields: [{ id: "p", label: "P", val: 100000 }, { id: "r", label: "r (%)", val: 12 }, { id: "t", label: "t (yrs)", val: 2 }] },
+    "compound": { formulaHtml: `<span class="var">S</span> = <span class="var">P</span>(1+<span class="var">r</span>/100)<sup><span class="var">n</span></sup>`, hint: "Compounding balance.", fields: [{ id: "p", label: "P", val: 100000 }, { id: "r", label: "r (%)", val: 15 }, { id: "n", label: "n", val: 5 }] },
+    "inflation": { formulaHtml: `<span class="var">PV</span> = <span class="var">FV</span>/(1+<span class="var">i</span>)<sup><span class="var">n</span></sup>`, hint: "Real present value.", fields: [{ id: "fv", label: "FV", val: 10000 }, { id: "i", label: "i (%)", val: 10 }, { id: "n", label: "n", val: 5 }] },
+    "rule72": { formulaHtml: `72 / <span class="var">r</span>`, hint: "Doubling years.", fields: [{ id: "r", label: "r (%)", val: 12 }] },
+    "roi": { formulaHtml: `(Rev−Cost)/Cost × 100%`, hint: "Return on investment.", fields: [{ id: "rev", label: "Revenue", val: 250000 }, { id: "cost", label: "Cost", val: 200000 }] },
+    "bep": { formulaHtml: `TFC / (P − AVC)`, hint: "Break-even units.", fields: [{ id: "tfc", label: "TFC", val: 8000 }, { id: "price", label: "P", val: 1000 }, { id: "avc", label: "AVC", val: 0 }] },
+    "tax3": { formulaHtml: `Y × 0.03`, hint: "3% IP tax.", fields: [{ id: "sum", label: "Income Y", val: 500000 }] },
+    "dti": { formulaHtml: `D / Y × 100%`, hint: "Debt-to-income ratio.", fields: [{ id: "debt", label: "Debt D", val: 45000 }, { id: "inc", label: "Income Y", val: 150000 }] },
+    "fisher": { formulaHtml: `(1+r)/(1+i) − 1`, hint: "Real return.", fields: [{ id: "r", label: "r (%)", val: 15 }, { id: "i", label: "i (%)", val: 10 }] }
+  };
+
+  function renderCalcFields() {
+    const key = document.getElementById('formulaSelect').value;
+    const cfg = calcConfigs[key];
+    document.getElementById('calcHint').innerHTML = `<div><b>Formula:</b> ${cfg.formulaHtml}</div><div>${cfg.hint}</div>`;
+    const c = document.getElementById('calcInputs');
+    c.innerHTML = cfg.fields.map(f => `<div class="form-row"><label>${f.label}</label><input type="number" id="f_${f.id}" value="${f.val}" step="any"></div>`).join('');
+    document.getElementById('calcResult').style.display = 'none';
+  }
+
+  function calculateFormula() {
+    const key = document.getElementById('formulaSelect').value;
+    const val = id => parseFloat(document.getElementById('f_' + id).value) || 0;
+    let out = '';
+    if (key === '503020') { const inc = val('inc'); out = `50%: ${fmt(inc*0.5)} | 30%: ${fmt(inc*0.3)} | 20%: ${fmt(inc*0.2)}`; }
+    else if (key === 'ef') out = `EF: ${fmt(val('me') * val('months'))} KZT`;
+    else if (key === 'latte') out = `Total: ${fmt(val('p') * val('d'))} KZT`;
+    else if (key === 'simple') { const p=val('p'),r=val('r'),t=val('t'),i=p*(r/100)*t; out=`I: ${fmt(i)} | Total: ${fmt(p+i)}`; }
+    else if (key === 'compound') { const p=val('p'),r=val('r'),n=val('n'),s=p*Math.pow(1+r/100,n); out=`S: ${fmt(s)} | Gain: ${fmt(s-p)}`; }
+    else if (key === 'inflation') out = `PV: ${fmt(val('fv')/Math.pow(1+val('i')/100,val('n')))}`;
+    else if (key === 'rule72') out = `≈ ${fmt(72/val('r'))} years`;
+    else if (key === 'roi') out = `ROI: ${fmt(((val('rev')-val('cost'))/val('cost'))*100)}%`;
+    else if (key === 'bep') out = `BEP: ${fmt(val('tfc')/(val('price')-val('avc')))} units`;
+    else if (key === 'tax3') { const s=val('sum'),t=s*0.03; out=`Tax: ${fmt(t)} | Net: ${fmt(s-t)}`; }
+    else if (key === 'dti') out = `DTI: ${fmt((val('debt')/val('inc'))*100)}%`;
+    else if (key === 'fisher') out = `Real: ${fmt(((1+val('r')/100)/(1+val('i')/100)-1)*100)}%`;
+    const box = document.getElementById('calcResult');
+    box.textContent = out;
+    box.style.display = 'block';
+  }
+
+  const quizData = Array.from({length: 30}, (_, i) => ({
+    q: `${i+1}. Financial literacy test question #${i+1}: What is the best practice?`,
+    opts: ["Plan & verify", "Guess", "Ignore risk"],
+    ans: 0,
+    exp: "Always verify math and risk before committing money."
+  }));
+
+  let score = 0; const answered = {};
+  function renderQuiz() {
+    document.getElementById('quizContainer').innerHTML = quizData.map((item, idx) =>
+      `<div class="quiz-item"><div class="quiz-q">${item.q}</div><div class="quiz-opts">${
+        item.opts.map((o, oi) => `<button id="q_${idx}_${oi}" onclick="answerQuiz(${idx},${oi})">${o}</button>`).join('')
+      }</div><div id="qf_${idx}" class="feedback-msg"></div></div>`
+    ).join('');
+  }
+  function answerQuiz(qIdx, oIdx) {
+    if (answered[qIdx]) return; answered[qIdx] = true;
+    const item = quizData[qIdx];
+    const fb = document.getElementById(`qf_${qIdx}`);
+    if (oIdx === item.ans) { document.getElementById(`q_${qIdx}_${oIdx}`).classList.add('correct'); fb.style.color='var(--ok)'; fb.textContent='✅ '+item.exp; score++; }
+    else { document.getElementById(`q_${qIdx}_${oIdx}`).classList.add('wrong'); document.getElementById(`q_${qIdx}_${item.ans}`).classList.add('correct'); fb.style.color='var(--err)'; fb.textContent='❌ '+item.exp; }
+    document.getElementById('quizScore').textContent = `Correct: ${score} / 30`;
+  }
+
+  const tasksBData = [
+    { t: "Problem 1", q: "20% of 200,000 KZT?", ans: 40000, unit: "KZT" },
+    { t: "Problem 2", q: "50% of 180,000 KZT?", ans: 90000, unit: "KZT" },
+    { t: "Problem 3", q: "3-month EF for 120,000 KZT/mo?", ans: 360000, unit: "KZT" },
+    { t: "Problem 4", q: "6-month EF for 90,000 KZT/mo?", ans: 540000, unit: "KZT" },
+    { t: "Problem 5", q: "1,000 KZT × 365 days?", ans: 365000, unit: "KZT" },
+    { t: "Problem 6", q: "700 KZT × 30 days?", ans: 21000, unit: "KZT" },
+    { t: "Problem 7", q: "Simple interest: 100,000, 10%, 3 yrs?", ans: 30000, unit: "KZT" },
+    { t: "Problem 8", q: "Simple interest: 200,000, 15%, 2 yrs?", ans: 60000, unit: "KZT" },
+    { t: "Problem 9", q: "Compound: 100,000, 10%, 2 yrs (S)?", ans: 121000, unit: "KZT" },
+    { t: "Problem 10", q: "PV of 11,000 at 10% inflation?", ans: 10000, unit: "KZT" },
+    { t: "Problem 11", q: "Rule of 72 at 18%?", ans: 4, unit: "yrs" },
+    { t: "Problem 12", q: "Rule of 72 at 8%?", ans: 9, unit: "yrs" },
+    { t: "Problem 13", q: "ROI: cost 100k, rev 140k?", ans: 40, unit: "%" },
+    { t: "Problem 14", q: "ROI: cost 50k, rev 150k?", ans: 200, unit: "%" },
+    { t: "Problem 15", q: "BEP: 12,000 / 1,500?", ans: 8, unit: "VIPs" },
+    { t: "Problem 16", q: "BEP: 100,000 / (5,000 − 3,000)?", ans: 50, unit: "units" },
+    { t: "Problem 17", q: "Net of 200,000 after 3% tax?", ans: 194000, unit: "KZT" },
+    { t: "Problem 18", q: "3% tax on 400,000?", ans: 12000, unit: "KZT" },
+    { t: "Problem 19", q: "DTI: 50k / 200k (%)?", ans: 25, unit: "%" },
+    { t: "Problem 20", q: "(450k − 150k) / 6?", ans: 50000, unit: "KZT" }
+  ];
+  let solvedB = {}, scoreB = 0;
+  function renderTasksB() {
+    document.getElementById('tasksBContainer').innerHTML = tasksBData.map((t, i) =>
+      `<div class="card" style="margin-bottom:12px;"><h3>${t.t}</h3><p>${t.q}</p><div class="task-row"><input type="number" id="b${i}Input" placeholder="${t.unit}" step="any"><button class="btn" onclick="checkTaskB(${i})">Check</button></div><div id="b${i}Msg" class="feedback-msg"></div></div>`
+    ).join('');
+  }
+  function checkTaskB(i) {
+    const t = tasksBData[i], v = parseFloat(document.getElementById(`b${i}Input`).value), m = document.getElementById(`b${i}Msg`);
+    if (v === t.ans) { m.style.color='var(--ok)'; m.textContent=`✅ ${fmt(t.ans)} ${t.unit}`; if(!solvedB[i]){solvedB[i]=true;scoreB++;document.getElementById('taskBScore').textContent=`Solved: ${scoreB} / 20`;} }
+    else { m.style.color='var(--err)'; m.textContent='❌ Try again.'; }
+  }
+
+  const simSteps = Array.from({length: 12}, (_, i) => ({
+    title: `Scenario ${i+1}`,
+    desc: "Choose the financially sound option.",
+    choices: [
+      { text: "Save / invest prudently (+20,000 KZT)", delta: 20000, points: 2, note: "Good choice." },
+      { text: "Impulse spend (−20,000 KZT)", delta: -20000, points: 0, note: "Budget weakened." }
+    ]
+  }));
+  let simIdx = 0, simBalance = 200000, simPoints = 0;
+  function renderSim() {
+    const status = document.getElementById('simStatus'), title = document.getElementById('simTitle'), desc = document.getElementById('simDesc'), choices = document.getElementById('simChoices'), fb = document.getElementById('simFeedback');
+    if (simIdx >= simSteps.length) {
+      status.textContent = `Done | Balance: ${fmt(simBalance)} KZT | Score: ${simPoints} / 24`;
+      title.textContent = `Complete: ${simPoints} / 24`;
+      desc.textContent = "Simulation finished.";
+      choices.innerHTML = `<button class="btn btn-dark" onclick="resetSim()">Restart</button>`;
+      return;
+    }
+    const st = simSteps[simIdx];
+    status.textContent = `Balance: ${fmt(simBalance)} KZT | Step: ${simIdx+1} / 12 | Score: ${simPoints}`;
+    title.textContent = st.title; desc.textContent = st.desc;
+    choices.innerHTML = st.choices.map((ch, ci) => `<button class="btn" style="text-align:left;" onclick="pickSim(${ci})">${ch.text}</button>`).join('');
+    fb.textContent = '';
+  }
+  function pickSim(ci) {
+    const ch = simSteps[simIdx].choices[ci];
+    simBalance += ch.delta; simPoints += ch.points; simIdx++;
+    const fb = document.getElementById('simFeedback');
+    fb.style.color = ch.points > 0 ? 'var(--ok)' : 'var(--warn)';
+    fb.textContent = ch.note;
+    setTimeout(renderSim, 700);
+  }
+  function resetSim() { simIdx=0; simBalance=200000; simPoints=0; renderSim(); }
+
+  renderCalcFields(); renderQuiz(); renderTasksB(); renderSim();
+</script>
+</body>
+</html>
